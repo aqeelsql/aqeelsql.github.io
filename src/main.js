@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { profile, projects } from './links.js';
 import { layout, mask, Signals } from './circuit.js';
 import { voice } from './voice.js';
+import { needsStackedClip, stackedPainter } from './safari-clip.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -124,6 +125,24 @@ const clip = $('.clip');
 const hear = $('.hear');
 const label = $('.hear-label');
 const rest = $('.rest');                  // the opening pose, as a still
+const canvas = $('.clip-canvas');
+const paint = needsStackedClip ? stackedPainter(canvas, clip) : null;
+const face = paint ? canvas : clip;       // what the visitor sees talking
+if (needsStackedClip) {
+  // The still stays up until the first frame has been drawn
+  stage.classList.add('stacked');
+  rest.classList.add('on');
+  clip.removeAttribute('poster');
+  clip.src = 'media/hero-stacked.mp4';
+}
+function paintWhilePlaying(mine) {
+  if (mine !== turn || clip.paused) return;
+  if (clip.currentTime > 0 && paint() && !canvas.classList.contains('on')) {
+    canvas.classList.add('on');
+    rest.classList.remove('on');
+  }
+  requestAnimationFrame(() => paintWhilePlaying(mine));
+}
 let talking = false;
 let turn = 0;                             // cancels a fade that a new click has overtaken
 const setTalking = (on) => {
@@ -145,7 +164,7 @@ async function backToStart() {
   clip.pause();
   setTalking(false);
   rest.classList.add('on');
-  clip.classList.add('away');
+  face.classList.add('away');
   await wait(motion ? 520 : 0);
   if (mine !== turn) return;
   const sought = new Promise((r) => clip.addEventListener('seeked', r, { once: true }));
@@ -153,6 +172,7 @@ async function backToStart() {
   await Promise.race([sought, wait(1500)]);
   await wait(60);
   if (mine !== turn) return;
+  if (needsStackedClip) { canvas.classList.remove('on', 'away'); return; }
   clip.classList.remove('away');
   await wait(120);
   if (mine === turn) rest.classList.remove('on');
@@ -164,9 +184,9 @@ hear.addEventListener('click', async () => {
   clip.preload = 'auto';
   setTalking(true);
   if (clip.readyState > 0) clip.currentTime = 0;
-  clip.classList.remove('away');
-  rest.classList.remove('on');
-  try { await clip.play(); } catch { if (mine === turn && clip.paused) setTalking(false); }
+  face.classList.remove('away');
+  if (needsStackedClip) { canvas.classList.remove('on'); rest.classList.add('on'); } else rest.classList.remove('on');
+  try { await clip.play(); if (paint) paintWhilePlaying(mine); } catch { if (mine === turn && clip.paused) setTalking(false); }
 });
 clip.addEventListener('ended', backToStart);
 

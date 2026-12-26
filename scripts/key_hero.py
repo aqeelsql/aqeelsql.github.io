@@ -168,6 +168,22 @@ def main():
          "-frames:v", "1", "-f", "rawvideo", "-pix_fmt", "rgba", "-"])
     Image.fromarray(np.frombuffer(raw, np.uint8).reshape(H, W, 4)).save(
         MEDIA / "poster-alpha.webp", quality=92, exact=True)
+    stacked()
+
+
+def stacked():
+    """The same film for Safari and every iPhone browser, which cannot show a transparent WebM.
+    An ordinary H.264 file, twice as tall: the picture on top, its transparency in grey below.
+    src/safari-clip.js puts the two halves back together."""
+    subprocess.check_call(
+        ["ffmpeg", "-v", "error", "-y", "-c:v", "libvpx-vp9", "-i", str(MEDIA / "hero-alpha.webm"),
+         "-i", str(CLIP), "-filter_complex",
+         "[0:v]format=yuva420p,split[a][b];[b]alphaextract,scale=in_range=pc:out_range=tv,format=yuv420p[m];"
+         "[a]format=yuv420p[c];[c][m]vstack[v]",
+         "-map", "[v]", "-map", "1:a", "-c:v", "libx264", "-profile:v", "high", "-crf", "19",
+         "-preset", "slow", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709",
+         "-color_trc", "bt709", "-color_range", "tv", "-c:a", "copy", "-movflags", "+faststart",
+         str(MEDIA / "hero-stacked.mp4")])
 
 
 if __name__ == "__main__":

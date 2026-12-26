@@ -13,6 +13,11 @@ Then open http://localhost:5173
 
 `npm run build` writes the finished site to `dist/`. Upload that folder to any static host.
 
+To update https://aqeelsql.github.io:
+
+    npm run build
+    npx gh-pages -d dist
+
 ## Change things
 
 - `public/Aqeel_Tariq_Resume.pdf`: the file behind "Download resume". Replace it with a newer one under the same name.
@@ -23,5 +28,6 @@ Then open http://localhost:5173
 - `src/icons.js`: the skill icons, from Simple Icons (CC0), Devicon (MIT) and Lucide (ISC).
 - `src/style.css`: the colours are the tokens at the top. If you change `--wall` or `--desk`, change `WALL_OUT` and
   `DESK_OUT` in `scripts/key_hero.py` too and run it again, plus the three colours near the top of `index.html`.
+- `src/safari-clip.js`: shows the talking video on iPhones and in Safari, using `public/media/hero-stacked.mp4`.
 - `scripts/key_hero.py`: remakes the transparent video, poster and badge photo from `public/media/clip.mp4`.
   Needs ffmpeg, numpy and Pillow. `BADGE_TIME` picks the frame used on the badge.

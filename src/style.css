@@ -77,11 +77,15 @@ a { color: inherit; }
 /* Carries the desk on past the left edge of the video, in the video's own desk colour */
 .desk { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(#0B0502 0 2px, #1B1610 3px, #150F0A 9px); }
 .stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%); mask-image: linear-gradient(90deg, transparent, #000 14%); }
-.clip, .rest { position: absolute; inset: 0; width: 1280px; height: 720px; }
+.clip, .rest, .clip-canvas { position: absolute; inset: 0; width: 1280px; height: 720px; }
 /* When the clip ends it fades to the opening pose, which waits underneath */
 .rest { visibility: hidden; }
 .rest.on { visibility: visible; }
-.clip.away { opacity: 0; transition: opacity .5s; }
+.clip.away, .clip-canvas.away { opacity: 0; transition: opacity .5s; }
+/* Safari and iPhones: the video plays unseen and the canvas shows it, see src/safari-clip.js */
+.clip-canvas { visibility: hidden; }
+.stacked .clip { opacity: 0; }
+.clip-canvas.on { visibility: visible; }
 .hero::after { content: ''; position: absolute; inset: auto 0 -1px; height: 11%; background: linear-gradient(transparent, var(--desk) 94%); pointer-events: none; }
 .hero-text { position: absolute; z-index: 2; left: max(var(--gutter), calc((100vw - 1560px) / 2 + var(--gutter))); top: calc(var(--nav) + 3.6svh); }
 .hero h1 { font-size: min(7vw, 10svh); line-height: .96; letter-spacing: -.005em; }
@@ -309,6 +313,13 @@ a { color: inherit; }
 
 @media (max-width: 480px) { .nav .mono { display: none; } .nav nav a { padding-inline: 1.9vw; font-size: clamp(14px, 3.7vw, 17px); } }
 @media (max-width: 350px) { .nav nav a { font-size: 13px; padding-inline: 4px; } }
+
+/* Touch screens keep :hover after a tap, so the buttons go back to their own colours */
+@media (hover: none) {
+  .hear:hover, .hire:hover { background: var(--gold); color: var(--oxblood); }
+  .resume:hover { background: var(--oxblood); color: var(--ivory); }
+  .resume:hover svg { color: var(--gold); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
